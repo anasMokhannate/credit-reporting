@@ -11,7 +11,7 @@ endif
 export PYTHONPATH := src
 
 .DEFAULT_GOAL := help
-.PHONY: help venv env images up down ps logs smoke smoke-local lint format test clean
+.PHONY: help profile venv env images up down ps logs smoke smoke-local lint format test clean
 
 help: ## List the available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -61,3 +61,6 @@ test: ## Run the unit tests
 
 clean: ## Stop the stack and DELETE its volumes (warehouse and metadata)
 	$(COMPOSE) down -v
+
+profile: ## Profile the raw files and write profiling/profiling_report.md
+	$(VENV)/bin/python profiling/profile_berka.py
