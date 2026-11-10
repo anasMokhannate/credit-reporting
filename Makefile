@@ -1,0 +1,63 @@
+SHELL := /bin/bash
+PYTHON ?= python3.12
+VENV := .venv
+COMPOSE := docker compose
+
+# Export .env so jobs run from the local venv see the same settings as the stack.
+ifneq (,$(wildcard .env))
+include .env
+export
+endif
+export PYTHONPATH := src
+
+.DEFAULT_GOAL := help
+.PHONY: help venv env images up down ps logs smoke smoke-local lint format test clean
+
+help: ## List the available targets
+	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+
+venv: ## Create .venv and install the pinned dependencies
+	test -d $(VENV) || $(PYTHON) -m venv $(VENV)
+	$(VENV)/bin/pip install -r requirements-dev.txt
+
+env: ## Create .env from .env.example with generated secrets (never overwrites)
+	$(PYTHON) scripts/make_env.py
+
+images: env ## Build the Airflow/Spark and Superset images
+	$(COMPOSE) build
+
+up: env ## Start Postgres, Airflow and Superset
+	$(COMPOSE) up -d --build --wait
+	@echo "Airflow  http://localhost:$${AIRFLOW_HOST_PORT:-8080}   (user and password: AIRFLOW_ADMIN_* in .env)"
+	@echo "Superset http://localhost:$${SUPERSET_HOST_PORT:-8088}   (user and password: SUPERSET_ADMIN_* in .env)"
+	@echo "Postgres localhost:$${POSTGRES_HOST_PORT:-5433}, database $${WAREHOUSE_DB}"
+
+down: ## Stop the stack (data volumes are kept)
+	$(COMPOSE) down
+
+ps: ## Show the state of the services
+	$(COMPOSE) ps
+
+logs: ## Follow the logs of all services
+	$(COMPOSE) logs -f --tail=100
+
+smoke: ## Run the Spark -> Postgres smoke test inside the Airflow container
+	$(COMPOSE) exec -e PYTHONPATH=/opt/project/src airflow-scheduler \
+		bash -c '$$BERKA_JOBS_PYTHON -m berka_mart.smoke'
+
+smoke-local: ## Run the same smoke test from the local venv (stack must be up)
+	$(VENV)/bin/python -m berka_mart.smoke
+
+lint: ## Lint Python code
+	$(VENV)/bin/ruff check .
+	$(VENV)/bin/ruff format --check .
+
+format: ## Format and auto-fix Python code
+	$(VENV)/bin/ruff check --fix .
+	$(VENV)/bin/ruff format .
+
+test: ## Run the unit tests
+	$(VENV)/bin/pytest
+
+clean: ## Stop the stack and DELETE its volumes (warehouse and metadata)
+	$(COMPOSE) down -v

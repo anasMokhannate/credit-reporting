@@ -1,0 +1,5 @@
+# Local development and CI: runtime dependencies plus test and lint tooling.
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.4
+pre-commit==4.6.2
