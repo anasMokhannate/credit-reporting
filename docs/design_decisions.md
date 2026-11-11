@@ -108,28 +108,28 @@ warn level.
 
 ## 3. Definitions as implemented
 
-| Term | Definition |
-|---|---|
-| Reporting date | Month-end. Snapshots run from the first origination month to December 1998. |
-| Expected paid | Number of installments due at the reporting date (D3), capped at `duration`, times `payments`. |
-| Actual paid | Sum of matched repayments (D1) up to the reporting date. |
-| Outstanding balance | `max(amount - actual paid, 0)`. |
-| Snapshot range | From the origination month-end to the month-end at which outstanding reaches zero (included), or the cut-off. Loans unpaid after maturity keep rows until the cut-off. |
-| Active loan | Originated on or before the reporting date, with outstanding balance above zero. |
-| Exposure | Contractual amount outstanding of active loans at the reporting date. |
-| Arrears | `max(expected paid - actual paid, 0)`. |
-| Installments in arrears | `ceiling(arrears / payments)`, after the 1 CZK tolerance per installment. |
-| Days past due (derived) | `30 x installments in arrears`. An approximation in 30-day steps. |
-| Delinquency buckets | Current (0), 1-29, 30-59, 60-89, 90+. The 1-29 bucket is always empty because of the 30-day steps; it is kept for format. |
-| Stage (simplified) | Stage 1: below 30 days past due. Stage 2: 30 to 89. Stage 3: 90 or more. Loans can move back with no probation period. |
-| Default (derived) | 90 or more days past due at the reporting date (D5). Used for point-in-time KPIs. |
-| Default (official) | Final `loan.status` in B or D. Used for vintage analysis and for the DQ-G06 control only. |
-| Default rate | Point-in-time: loans in derived default / active loans. Vintage: loans with official default / loans in the cohort. |
-| NPL ratio | Exposure of loans in derived default / total exposure. |
-| Borrower | Owner of the loan's account (D6). One loan per account and one account per owner, so borrower = loan. |
-| Segments | Fixed at origination. Age band: under 30, 30-44, 45-59, 60+. Amount band: quartiles of `loan.amount` with bounds 66,696 / 116,832 / 210,744 CZK. Duration: 12, 24, 36, 48, 60 months. Region: the 8 regions of the owner's district. |
-| Concentration | Top-10 borrower share of exposure; HHI = sum over the 8 regions of squared exposure shares x 10,000 (floor 1,250); illustrative limit of 20% per region. |
-| Vintage | Origination year. The 1997 and 1998 cohorts are right-censored. |
+| Term                    | Definition                                                                                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reporting date          | Month-end. Snapshots run from the first origination month to December 1998.                                                                                                                                                            |
+| Expected paid           | Number of installments due at the reporting date (D3), capped at `duration`, times `payments`.                                                                                                                                     |
+| Actual paid             | Sum of matched repayments (D1) up to the reporting date.                                                                                                                                                                               |
+| Outstanding balance     | `max(amount - actual paid, 0)`.                                                                                                                                                                                                      |
+| Snapshot range          | From the origination month-end to the month-end at which outstanding reaches zero (included), or the cut-off. Loans unpaid after maturity keep rows until the cut-off.                                                                 |
+| Active loan             | Originated on or before the reporting date, with outstanding balance above zero.                                                                                                                                                       |
+| Exposure                | Contractual amount outstanding of active loans at the reporting date.                                                                                                                                                                  |
+| Arrears                 | `max(expected paid - actual paid, 0)`.                                                                                                                                                                                               |
+| Installments in arrears | `ceiling(arrears / payments)`, after the 1 CZK tolerance per installment.                                                                                                                                                            |
+| Days past due (derived) | `30 x installments in arrears`. An approximation in 30-day steps.                                                                                                                                                                    |
+| Delinquency buckets     | Current (0), 1-29, 30-59, 60-89, 90+. The 1-29 bucket is always empty because of the 30-day steps; it is kept for format.                                                                                                              |
+| Stage (simplified)      | Stage 1: below 30 days past due. Stage 2: 30 to 89. Stage 3: 90 or more. Loans can move back with no probation period.                                                                                                                 |
+| Default (derived)       | 90 or more days past due at the reporting date (D5). Used for point-in-time KPIs.                                                                                                                                                      |
+| Default (official)      | Final `loan.status` in B or D. Used for vintage analysis and for the DQ-G06 control only.                                                                                                                                            |
+| Default rate            | Point-in-time: loans in derived default / active loans. Vintage: loans with official default / loans in the cohort.                                                                                                                    |
+| NPL ratio               | Exposure of loans in derived default / total exposure.                                                                                                                                                                                 |
+| Borrower                | Owner of the loan's account (D6). One loan per account and one account per owner, so borrower = loan.                                                                                                                                  |
+| Segments                | Fixed at origination. Age band: under 30, 30-44, 45-59, 60+. Amount band: quartiles of `loan.amount` with bounds 66,696 / 116,832 / 210,744 CZK. Duration: 12, 24, 36, 48, 60 months. Region: the 8 regions of the owner's district. |
+| Concentration           | Top-10 borrower share of exposure; HHI = sum over the 8 regions of squared exposure shares x 10,000 (floor 1,250); illustrative limit of 20% per region.                                                                               |
+| Vintage                 | Origination year. The 1997 and 1998 cohorts are right-censored.                                                                                                                                                                        |
 
 ## 4. Open items
 

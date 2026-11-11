@@ -9,9 +9,12 @@ include .env
 export
 endif
 export PYTHONPATH := src
+export GX_ANALYTICS_ENABLED := false
+# One run id shared by the steps of a local run.
+RUN_ID ?= manual_$(shell date -u +%Y%m%dT%H%M%S)
 
 .DEFAULT_GOAL := help
-.PHONY: help profile venv env images up down ps logs smoke smoke-local lint format test clean
+.PHONY: help profile bronze pipeline venv env images up down ps logs smoke smoke-local lint format test clean
 
 help: ## List the available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -64,3 +67,10 @@ clean: ## Stop the stack and DELETE its volumes (warehouse and metadata)
 
 profile: ## Profile the raw files and write profiling/profiling_report.md
 	$(VENV)/bin/python profiling/profile_berka.py
+
+bronze: ## Load the raw files into Bronze and run Gate 0, from the local venv
+	$(VENV)/bin/python -m berka_mart.bronze.load --run-id $(RUN_ID)
+	$(VENV)/bin/python -m berka_mart.quality.gate_0 --run-id $(RUN_ID)
+
+pipeline: ## Trigger the pipeline DAG in Airflow
+	$(COMPOSE) exec airflow-scheduler airflow dags trigger berka_pipeline

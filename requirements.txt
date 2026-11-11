@@ -2,5 +2,6 @@
 # Installed in the local .venv and in the jobs virtualenv of the Airflow image
 # (/opt/jobs-venv), kept apart from Airflow's own dependencies.
 pyspark==4.0.5
-great-expectations==1.24.1
+great-expectations[postgresql]==1.24.1
+SQLAlchemy==2.1.8
 psycopg2-binary==2.9.13

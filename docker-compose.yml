@@ -29,6 +29,7 @@ x-airflow-common: &airflow-common
     REFERENCE_DIR: /opt/project/reference
     SPARK_MASTER: ${SPARK_MASTER:-local[*]}
     SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-2g}
+    GX_ANALYTICS_ENABLED: "false"
   volumes:
     - ./orchestration/dags:/opt/airflow/dags:ro
     - ./src:/opt/project/src:ro
