@@ -14,7 +14,7 @@ export GX_ANALYTICS_ENABLED := false
 RUN_ID ?= manual_$(shell date -u +%Y%m%dT%H%M%S)
 
 .DEFAULT_GOAL := help
-.PHONY: help profile bronze silver pipeline venv env images up down ps logs smoke smoke-local lint format test clean
+.PHONY: help profile bronze silver gold pipeline venv env images up down ps logs smoke smoke-local lint format test clean
 
 help: ## List the available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -77,6 +77,10 @@ bronze: ## Load the raw files into Bronze and run Gate 0, from the local venv
 silver: ## Build Silver from a Bronze batch and run Gate 1, from the local venv
 	$(VENV)/bin/python -m berka_mart.silver.build $(if $(BATCH),--run-id $(BATCH))
 	$(VENV)/bin/python -m berka_mart.quality.gate_1 $(if $(BATCH),--run-id $(BATCH))
+
+gold: ## Build Gold from Silver and run Gate 2, from the local venv
+	$(VENV)/bin/python -m berka_mart.gold.build
+	$(VENV)/bin/python -m berka_mart.quality.gate_2
 
 pipeline: ## Trigger the pipeline DAG in Airflow
 	$(COMPOSE) exec airflow-scheduler airflow dags trigger berka_pipeline

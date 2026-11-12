@@ -7,4 +7,5 @@ __pycache__/
 .ruff_cache/
 /docs/bronze_ingestion.md
 /docs/silver_transformation.md
+/docs/gold_transformation.md
 

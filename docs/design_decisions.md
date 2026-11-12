@@ -88,6 +88,32 @@ data quality, Airflow for orchestration, Superset for reporting.
 **Why.** These are the tools chosen for the project. Spark runs in local mode because the
 data is small (about one million transactions) and a cluster would add nothing.
 
+### D9. A rounding remainder is not a balance
+
+**Decision.** A loan is paid off when what remains (`amount - actual paid`) is at most
+1 CZK per installment of its duration. Its outstanding balance is then zero.
+
+**Why.** Installments are often paid 0.20 to 0.50 CZK short (see D1). A loan that has
+paid every installment therefore ends with a few CZK unpaid. Without this rule, 43 fully
+repaid loans would stay "active" for years with an exposure of a few koruna, which
+would inflate the number of active loans.
+
+### D10. Account balances are computed from the movements
+
+**Decision.** In the monthly account table, opening and closing balances are the running
+sum of the transactions. The balance recorded by the bank is kept next to them as
+`source_closing_balance`.
+
+**Why.**
+
+- Several transactions can share a day and `trans_id` does not give their order, so "the
+  last recorded balance of the month" cannot be read directly. The recorded balance
+  closest to the computed one is taken as the day's closing balance.
+- The bank's balance differs from the sum of the movements by small rounding amounts
+  (at most 2.80 CZK per account). Computing the balance keeps the identity
+  "opening + inflow - outflow = closing" exact; keeping the bank's figure makes the
+  difference visible.
+
 ## 2. Derived default versus the bank's status
 
 The bank's final status marks 76 loans as bad (B: finished, not paid; D: running, client
@@ -133,14 +159,15 @@ warn level.
 
 ## 4. Open items
 
-- **Running-balance control (DQ-G04).** Checking "previous balance plus transaction equals
-  new balance" in (date, trans_id) order gives 531,084 breaks, almost all on days with
-  several transactions on the same account: `trans_id` is not chronological within a
-  day. On days with a single transaction the only breaks are 5,296 rounding differences
-  of exactly 0.10 CZK. The rule needs a tolerance of 0.10 and a method that does not
-  depend on same-day ordering. To be designed with the Gold layer.
-- **Blank values in Bronze.** Spark's CSV reader turns quoted empty strings into NULL by
-  default. The Bronze load must set its reader options so blanks stay visible.
+- **Running-balance control (DQ-G04).** The check is done per account and day, which
+  does not depend on the order of transactions within a day: previous day's closing
+  balance plus the day's movements must equal the day's closing balance, within 0.10 CZK
+  per transaction. About 50 of 814,768 account-days fail; the rule stays at warn level.
+- **One extra payment (DQ-G13).** 10 loans granted on the 11th or 12th made one payment
+  more than their number of installments. The extra payment falls after the payoff month
+  and is not counted in the snapshot.
+- **Paid loans with a balance (DQ-G10).** 2 loans the bank marks as finished and paid (A)
+  have unpaid installments in the transactions. They keep a balance until the cut-off.
 - **Young borrowers.** 30 borrowers were under 18 at the loan date (youngest 13). They
   fall in the "under 30" age band; rule DQ-S08 reports them at warn level.
 

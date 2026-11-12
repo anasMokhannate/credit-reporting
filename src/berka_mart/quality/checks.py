@@ -15,6 +15,7 @@ All checks of a gate run in one Great Expectations checkpoint, which can also
 produce the HTML report (Data Docs).
 """
 
+import contextlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -158,6 +159,12 @@ def run_checks(
             }
             context.update_data_docs_site("local_site", site)
             context.build_data_docs()
+            # Reports are written by the pipeline's container user and by local
+            # runs; open permissions let either add to or delete a run's folder.
+            folders = [p for p in docs_dir.rglob("*") if p.is_dir()]
+            for folder in (docs_dir.parent, docs_dir, *folders):
+                with contextlib.suppress(OSError):
+                    folder.chmod(0o777)
             print(f"Great Expectations report: {docs_dir.resolve() / 'index.html'}")
         except Exception as error:  # noqa: BLE001
             print(f"Great Expectations report not written: {error}")
