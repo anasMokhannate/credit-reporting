@@ -8,4 +8,7 @@ __pycache__/
 /docs/bronze_ingestion.md
 /docs/silver_transformation.md
 /docs/gold_transformation.md
+/docs/interview_technical.md
+/docs/interview_business.md
+
 
