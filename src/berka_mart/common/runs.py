@@ -24,9 +24,15 @@ def validate_run_id(run_id: str) -> str:
     return run_id
 
 
-def parse_run_id(description: str) -> str:
-    """Command-line entry point shared by the jobs: --run-id, generated if absent."""
+def parse_run_id(description: str, generate: bool = True) -> str | None:
+    """Command-line entry point shared by the jobs: --run-id.
+
+    When the option is absent, a new id is generated (jobs that start a run) or
+    None is returned (jobs that work on an existing batch and pick the latest).
+    """
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--run-id", default=None, help="pipeline run id (default: generated)")
+    parser.add_argument("--run-id", default=None, help="pipeline run id")
     args = parser.parse_args()
+    if args.run_id is None and not generate:
+        return None
     return validate_run_id(args.run_id or new_run_id())

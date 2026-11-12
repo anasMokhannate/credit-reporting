@@ -7,7 +7,7 @@ _batch_id and the run_id of the data quality results.
 A gate exits with a non-zero code when an error-level rule fails. That fails
 its task, and Airflow does not run the tasks after it.
 
-Built so far: Bronze load and Gate 0.
+Built so far: Bronze load, Gate 0, Silver build and Gate 1.
 """
 
 from datetime import datetime
@@ -29,7 +29,7 @@ def job(task_id: str, module: str) -> BashOperator:
 
 with DAG(
     dag_id="berka_pipeline",
-    description="Raw files to Bronze, with data quality gates",
+    description="Raw files to Bronze and Silver, with data quality gates",
     schedule=None,
     start_date=datetime(2026, 1, 1),
     catchup=False,
@@ -39,4 +39,7 @@ with DAG(
     bronze_load = job("bronze_load", "berka_mart.bronze.load")
     gate_0 = job("gate_0", "berka_mart.quality.gate_0")
 
-    bronze_load >> gate_0
+    silver_build = job("silver_build", "berka_mart.silver.build")
+    gate_1 = job("gate_1", "berka_mart.quality.gate_1")
+
+    bronze_load >> gate_0 >> silver_build >> gate_1

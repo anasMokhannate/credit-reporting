@@ -1,5 +1,7 @@
 """Spark session factory shared by every job."""
 
+import os
+import sys
 from pathlib import Path
 
 from pyspark.sql import SparkSession
@@ -12,6 +14,9 @@ POSTGRES_JDBC_PACKAGE = "org.postgresql:postgresql:42.7.4"
 
 
 def get_spark(app_name: str, settings: Settings) -> SparkSession:
+    # Spark starts Python workers for some operations; they must use the same
+    # interpreter as this process, not whichever python3 is first on the PATH.
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     builder = (
         SparkSession.builder.appName(app_name)
         .master(settings.spark_master)

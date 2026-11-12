@@ -14,7 +14,7 @@ export GX_ANALYTICS_ENABLED := false
 RUN_ID ?= manual_$(shell date -u +%Y%m%dT%H%M%S)
 
 .DEFAULT_GOAL := help
-.PHONY: help profile bronze pipeline venv env images up down ps logs smoke smoke-local lint format test clean
+.PHONY: help profile bronze silver pipeline venv env images up down ps logs smoke smoke-local lint format test clean
 
 help: ## List the available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -30,6 +30,7 @@ images: env ## Build the Airflow/Spark and Superset images
 	$(COMPOSE) build
 
 up: env ## Start Postgres, Airflow and Superset
+	@mkdir -p dq_reports && chmod a+rwx dq_reports
 	$(COMPOSE) up -d --build --wait
 	@echo "Airflow  http://localhost:$${AIRFLOW_HOST_PORT:-8080}   (user and password: AIRFLOW_ADMIN_* in .env)"
 	@echo "Superset http://localhost:$${SUPERSET_HOST_PORT:-8088}   (user and password: SUPERSET_ADMIN_* in .env)"
@@ -71,6 +72,11 @@ profile: ## Profile the raw files and write profiling/profiling_report.md
 bronze: ## Load the raw files into Bronze and run Gate 0, from the local venv
 	$(VENV)/bin/python -m berka_mart.bronze.load --run-id $(RUN_ID)
 	$(VENV)/bin/python -m berka_mart.quality.gate_0 --run-id $(RUN_ID)
+
+# BATCH selects the Bronze batch to transform; empty means the latest one.
+silver: ## Build Silver from a Bronze batch and run Gate 1, from the local venv
+	$(VENV)/bin/python -m berka_mart.silver.build $(if $(BATCH),--run-id $(BATCH))
+	$(VENV)/bin/python -m berka_mart.quality.gate_1 $(if $(BATCH),--run-id $(BATCH))
 
 pipeline: ## Trigger the pipeline DAG in Airflow
 	$(COMPOSE) exec airflow-scheduler airflow dags trigger berka_pipeline

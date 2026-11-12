@@ -1,0 +1,17 @@
+source_column,column_name,kind,description
+A1,district_id,int,District identifier
+A2,district_name,text,District name
+A3,region,text,Region
+A4,inhabitants,int,Number of inhabitants
+A5,municipalities_under_500,int,Municipalities with fewer than 500 inhabitants
+A6,municipalities_500_1999,int,Municipalities with 500 to 1999 inhabitants
+A7,municipalities_2000_9999,int,Municipalities with 2000 to 9999 inhabitants
+A8,municipalities_over_10000,int,Municipalities with 10000 inhabitants or more
+A9,cities,int,Number of cities
+A10,urban_ratio,decimal,Share of urban inhabitants (percent)
+A11,average_salary,int,Average salary (CZK)
+A12,unemployment_rate_1995,decimal,Unemployment rate in 1995 (percent)
+A13,unemployment_rate_1996,decimal,Unemployment rate in 1996 (percent)
+A14,entrepreneurs_per_1000,int,Entrepreneurs per 1000 inhabitants
+A15,crimes_1995,int,Crimes committed in 1995
+A16,crimes_1996,int,Crimes committed in 1996

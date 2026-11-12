@@ -20,6 +20,7 @@ class Settings:
     warehouse_password: str
     raw_data_dir: Path
     reference_dir: Path
+    dq_reports_dir: Path
     spark_master: str
     spark_driver_memory: str
     spark_jdbc_jar: str | None
@@ -54,6 +55,7 @@ def load_settings() -> Settings:
         warehouse_password=env["WAREHOUSE_PASSWORD"],
         raw_data_dir=Path(env.get("RAW_DATA_DIR", "data/raw")),
         reference_dir=Path(env.get("REFERENCE_DIR", "reference")),
+        dq_reports_dir=Path(env.get("DQ_REPORTS_DIR", "dq_reports")),
         spark_master=env.get("SPARK_MASTER", "local[*]"),
         spark_driver_memory=env.get("SPARK_DRIVER_MEMORY", "2g"),
         spark_jdbc_jar=env.get("SPARK_JDBC_JAR") or None,

@@ -1,5 +1,6 @@
 """dq.dq_results: one row per rule, table and run. The single store of DQ outcomes."""
 
+import re
 import sys
 from datetime import UTC, datetime
 
@@ -69,7 +70,9 @@ def run_gate(settings: Settings, run_id: str, gate: str, layer: str, checks: lis
     Returns the process exit code: 1 when an error-level rule failed (which stops
     the pipeline), 0 otherwise. Warn-level failures are recorded but do not block.
     """
-    results = run_checks(settings, checks)
+    # One report folder per run and gate; ":" and "+" are awkward in file paths.
+    docs_dir = settings.dq_reports_dir / re.sub(r"[^A-Za-z0-9_.-]", "_", run_id) / gate
+    results = run_checks(settings, checks, name=gate, docs_dir=docs_dir)
     write_results(settings, run_id, gate, layer, results)
 
     print(f"{gate} ({layer}), run {run_id}")

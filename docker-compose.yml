@@ -27,6 +27,7 @@ x-airflow-common: &airflow-common
     WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD}
     RAW_DATA_DIR: /opt/project/data/raw
     REFERENCE_DIR: /opt/project/reference
+    DQ_REPORTS_DIR: /opt/project/dq_reports
     SPARK_MASTER: ${SPARK_MASTER:-local[*]}
     SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-2g}
     GX_ANALYTICS_ENABLED: "false"
@@ -35,6 +36,8 @@ x-airflow-common: &airflow-common
     - ./src:/opt/project/src:ro
     - ./reference:/opt/project/reference:ro
     - ./data:/opt/project/data:ro
+    # Great Expectations HTML reports (Data Docs), written by the gates.
+    - ./dq_reports:/opt/project/dq_reports
     - airflow-logs:/opt/airflow/logs
   depends_on: &airflow-depends-on
     postgres:
